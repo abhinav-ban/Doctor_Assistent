@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IntelliCare — Healthcare Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0d14;
+  --surface: #111520;
+  --surface2: #161b2e;
+  --border: #1e2640;
+  --border2: #252d48;
+  --teal: #00c2a8;
+  --teal-dim: #00c2a820;
+  --teal-mid: #00c2a850;
+  --blue: #4a90e2;
+  --red: #e25555;
+  --yellow: #f5a623;
+  --green: #4caf7d;
+  --red-dim: #e2555520;
+  --yellow-dim: #f5a62320;
+  --green-dim: #4caf7d20;
+  --text: #e8eaf0;
+  --text2: #8892b0;
+  --text3: #4a5568;
+  --font: 'Sora', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --serif: 'Playfair Display', serif;
+  --radius: 14px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Page System ── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ════════════════════════════════════════════
+   AUTH PAGES
+════════════════════════════════════════════ */
+.auth-root {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.auth-left {
+  background: linear-gradient(135deg, #0d1f3c 0%, #0a1628 50%, #061022 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-left::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--teal-dim) 0%, transparent 70%);
+  top: -100px; right: -100px;
+}
+
+.auth-left::after {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #4a90e215 0%, transparent 70%);
+  bottom: -50px; left: 100px;
+}
+
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 60px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-logo-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--teal), #00a896);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+
+.auth-logo-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.auth-hero-title {
+  font-family: var(--serif);
+  font-size: 52px;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-hero-title span { color: var(--teal); }
+
+.auth-hero-sub {
+  font-size: 16px;
+  color: var(--text2);
+  line-height: 1.7;
+  max-width: 380px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-features {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text2);
+}
+
+.auth-feature-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex-shrink: 0;
+}
+
+.auth-right {
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+}
+
+.auth-form-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-form-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.auth-form-sub {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 36px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-dim);
+}
+
+.form-input::placeholder { color: var(--text3); }
+
+.form-select {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238892b0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.form-select option { background: var(--bg); }
+
+.role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.role-btn {
+  padding: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.role-btn.active {
+  border-color: var(--teal);
+  background: var(--teal-dim);
+  color: var(--teal);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--teal), #00a896);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,194,168,0.3);
+}
+
+.btn-primary:active { transform: translateY(0); }
+
+.auth-switch {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--text2);
+}
+
+.auth-switch a {
+  color: var(--teal);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.error-msg {
+  background: #e2555515;
+  border: 1px solid #e2555540;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 20px;
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD LAYOUT
+════════════════════════════════════════════ */
+.dashboard-root {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--teal), #00a896);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.sidebar-logo-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sidebar-user {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal-dim), var(--blue) + '20');
+  border: 2px solid var(--teal-mid);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.sidebar-user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sidebar-user-role {
+  font-size: 11px;
+  color: var(--teal);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+}
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  padding: 8px 8px 4px;
+  margin-top: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 2px;
+  text-decoration: none;
+}
+
+.nav-item:hover { background: var(--border); color: var(--text); }
+.nav-item.active { background: var(--teal-dim); color: var(--teal); }
+
+.nav-item-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--red);
+  background: transparent;
+  border: none;
+  width: 100%;
+  font-family: var(--font);
+  transition: background 0.15s;
+}
+
+.btn-logout:hover { background: var(--red-dim); }
+
+/* ── Main Content ── */
+.main-content {
+  overflow-y: auto;
+  min-height: 100vh;
+}
+
+.top-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.top-bar-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.icon-btn:hover { border-color: var(--teal); }
+
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid var(--surface);
+}
+
+.content-area {
+  padding: 28px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.card-sm {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* ── Stat Cards ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  right: -20px; top: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  opacity: 0.07;
+}
+
+.stat-card.teal::before { background: var(--teal); }
+.stat-card.blue::before { background: var(--blue); }
+.stat-card.red::before { background: var(--red); }
+.stat-card.yellow::before { background: var(--yellow); }
+
+.stat-icon {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 500;
+}
+
+.stat-change {
+  font-size: 11px;
+  color: var(--green);
+  margin-top: 4px;
+}
+
+/* ── Patient List ── */
+.patient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.patient-row:hover {
+  border-color: var(--teal-mid);
+  background: var(--teal-dim);
+  transform: translateX(3px);
+}
+
+.patient-status-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.patient-status-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.patient-status-dot.yellow { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+.patient-status-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); animation: pulse-red 1.5s infinite; }
+
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 6px var(--red); }
+  50% { box-shadow: 0 0 12px var(--red), 0 0 20px var(--red); }
+}
+
+.patient-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.patient-info { flex: 1; }
+
+.patient-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.patient-detail {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+.patient-condition {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.patient-condition.green { background: var(--green-dim); color: var(--green); }
+.patient-condition.yellow { background: var(--yellow-dim); color: var(--yellow); }
+.patient-condition.red { background: var(--red-dim); color: var(--red); }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.tab-btn {
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* ── Grid layouts ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-60-40 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-24 { margin-bottom: 24px; }
+
+/* ── Section Header ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-action {
+  font-size: 12px;
+  color: var(--teal);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ── Alert Items ── */
+.alert-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.alert-item.critical { background: var(--red-dim); border-left: 3px solid var(--red); }
+.alert-item.high { background: var(--yellow-dim); border-left: 3px solid var(--yellow); }
+.alert-item.medium { background: var(--teal-dim); border-left: 3px solid var(--teal); }
+
+.alert-icon { font-size: 18px; }
+
+.alert-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.alert-msg { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── Appointment Cards ── */
+.appt-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.appt-time {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--teal);
+  font-weight: 500;
+  min-width: 55px;
+}
+
+.appt-info { flex: 1; }
+.appt-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.appt-type { font-size: 11px; color: var(--text2); }
+
+.appt-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--teal-dim);
+  color: var(--teal);
+}
+
+/* ── Patient Report Page ── */
+.report-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.report-avatar-large {
+  width: 72px; height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--teal-dim), var(--surface2));
+  border: 2px solid var(--teal-mid);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+}
+
+.report-patient-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.report-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.report-meta-item {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.report-meta-item strong { color: var(--text); }
+
+/* ── Info Grid ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.info-item-label {
+  font-size: 11px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+
+.info-item-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── Vital cards ── */
+.vital-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.vital-label { font-size: 11px; color: var(--text2); margin-bottom: 8px; text-transform: uppercase; }
+.vital-value { font-size: 26px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.vital-unit { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.vital-status { font-size: 11px; margin-top: 6px; font-weight: 600; }
+.vital-status.normal { color: var(--green); }
+.vital-status.warning { color: var(--yellow); }
+.vital-status.critical { color: var(--red); }
+
+/* ── Medicine list ── */
+.med-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.med-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--teal-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.med-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.med-dosage { font-size: 12px; color: var(--teal); margin-top: 2px; }
+.med-freq { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+/* ── AI Assistant Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.open { display: flex; }
+
+.ai-modal {
+  width: 700px;
+  max-height: 80vh;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+
+.ai-modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #0d1f3c, var(--surface));
+}
+
+.ai-avatar {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--teal), #00a896);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+
+.ai-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.ai-status { font-size: 12px; color: var(--teal); }
+
+.ai-close {
+  margin-left: auto;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--border);
+  border: none;
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ai-bubble {
+  max-width: 75%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ai-bubble.bot {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  color: var(--text);
+  align-self: flex-start;
+}
+
+.ai-bubble.user {
+  background: linear-gradient(135deg, var(--teal), #00a896);
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-suggestions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.ai-suggestion-chip {
+  padding: 6px 12px;
+  background: var(--teal-dim);
+  border: 1px solid var(--teal-mid);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--teal);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.ai-suggestion-chip:hover {
+  background: var(--teal-mid);
+  color: #fff;
+}
+
+.ai-input-row {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+}
+
+.ai-input {
+  flex: 1;
+  padding: 11px 16px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ai-input:focus { border-color: var(--teal); }
+
+.ai-send-btn {
+  padding: 11px 18px;
+  background: linear-gradient(135deg, var(--teal), #00a896);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.ai-send-btn:hover { transform: scale(1.05); }
+
+/* ── Patient Dashboard Charts ── */
+.chart-container {
+  position: relative;
+  height: 220px;
+}
+
+/* ── Prescription Pad ── */
+.rx-pad {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.rx-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rx-symbol {
+  font-size: 28px;
+  font-family: var(--serif);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.rx-doctor-info { flex: 1; }
+.rx-doctor-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.rx-doctor-spec { font-size: 11px; color: var(--text2); }
+
+.rx-med-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.rx-input-sm {
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+}
+
+.rx-input-sm:focus { border-color: var(--teal); }
+
+.btn-remove {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: var(--red-dim);
+  border: none;
+  color: var(--red);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.btn-add {
+  padding: 9px 18px;
+  background: var(--teal-dim);
+  border: 1px solid var(--teal-mid);
+  border-radius: 8px;
+  color: var(--teal);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-add:hover { background: var(--teal-mid); }
+
+/* ── Lab Order ── */
+.lab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-badge.pending { background: var(--yellow-dim); color: var(--yellow); }
+.lab-badge.completed { background: var(--green-dim); color: var(--green); }
+.lab-badge.critical { background: var(--red-dim); color: var(--red); }
+
+/* ── SOAP Notes ── */
+.soap-section {
+  margin-bottom: 16px;
+}
+
+.soap-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 6px;
+}
+
+.soap-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.6;
+}
+
+.soap-textarea:focus { border-color: var(--teal); }
+
+/* ── Patient Health Report ── */
+.health-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  border: 4px solid var(--green);
+  box-shadow: 0 0 20px var(--green-dim);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--green);
+  margin: 0 auto 12px;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item:last-child::before { display: none; }
+
+.timeline-dot {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--teal-dim);
+  border: 2px solid var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.timeline-content { flex: 1; }
+.timeline-date { font-size: 11px; color: var(--text2); margin-bottom: 4px; font-family: var(--mono); }
+.timeline-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.timeline-desc { font-size: 13px; color: var(--text2); margin-top: 2px; line-height: 1.5; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .auth-root { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .dashboard-root { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .grid-2, .grid-3, .grid-60-40 { grid-template-columns: 1fr; }
+}
+
+/* ── Loading ── */
+.loading-spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Misc ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge.teal { background: var(--teal-dim); color: var(--teal); }
+.badge.red { background: var(--red-dim); color: var(--red); }
+.badge.green { background: var(--green-dim); color: var(--green); }
+.badge.yellow { background: var(--yellow-dim); color: var(--yellow); }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-teal { color: var(--teal); }
+.text-red { color: var(--red); }
+.text-muted { color: var(--text2); font-size: 13px; }
+
+.sub-content { display: none; }
+.sub-content.active { display: block; }
+
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     PAGE: LOGIN
+════════════════════════════════════ -->
+<div class="page active" id="page-login">
+  <div class="auth-root">
+    <div class="auth-left">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"></div>
+        <div class="auth-logo-text">IntelliCare</div>
+      </div>
+      <h1 class="auth-hero-title">Healthcare<br>reimagined for<br><span>the digital age.</span></h1>
+      <p class="auth-hero-sub">A unified platform connecting doctors and patients with intelligent tools, real-time insights, and seamless workflows.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><div class="auth-feature-dot"></div>AI-powered clinical decision support</div>
+        <div class="auth-feature"><div class="auth-feature-dot"></div>Real-time patient condition monitoring</div>
+        <div class="auth-feature"><div class="auth-feature-dot"></div>Digital prescriptions & lab orders</div>
+        <div class="auth-feature"><div class="auth-feature-dot"></div>Comprehensive health reports & analytics</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-box">
+        <h2 class="auth-form-title">Welcome back</h2>
+        <p class="auth-form-sub">Sign in to your IntelliCare account</p>
+        <div id="login-error" class="error-msg" style="display:none"></div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="Enter your password" />
+        </div>
+        <button class="btn-primary" id="login-btn" onclick="handleLogin()">Sign In</button>
+        <p class="auth-switch">Don't have an account? <a onclick="showPage('page-signup')">Create one</a></p>
+        <div style="margin-top:20px; padding:12px; background:var(--surface2); border-radius:8px; font-size:12px; color:var(--text2);">
+          <strong style="color:var(--teal);">Demo Credentials:</strong><br>
+          Doctor: doctor@IntelliCare.in<br>
+          Patient: patient@IntelliCare.in<br>
+          Password: password123
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: SIGNUP
+════════════════════════════════════ -->
+<div class="page" id="page-signup">
+  <div class="auth-root">
+    <div class="auth-left">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"></div>
+        <div class="auth-logo-text">IntelliCare</div>
+      </div>
+      <h1 class="auth-hero-title">Join<br>IntelliCare<br><span>today.</span></h1>
+      <p class="auth-hero-sub">Create your account and start experiencing next-generation healthcare management.</p>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-box">
+        <h2 class="auth-form-title">Create account</h2>
+        <p class="auth-form-sub">Join IntelliCare as a doctor or patient</p>
+        <div id="signup-error" class="error-msg" style="display:none"></div>
+        <div style="margin-bottom:20px;">
+          <label class="form-label">I am a</label>
+          <div class="role-toggle">
+            <button class="role-btn active" id="role-patient" onclick="setRole('patient')"> Patient</button>
+            <button class="role-btn" id="role-doctor" onclick="setRole('doctor')"> Doctor</button>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="signup-name" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="tel" class="form-input" id="signup-phone" placeholder="+91 98765..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="signup-email" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="signup-password" placeholder="Min 8 characters" />
+        </div>
+        <div id="doctor-fields" style="display:none;">
+          <div class="input-row">
+            <div class="form-group">
+              <label class="form-label">Specialization</label>
+              <select class="form-select" id="signup-spec">
+                <option>General Physician</option>
+                <option>Cardiologist</option>
+                <option>Neurologist</option>
+                <option>Orthopedic</option>
+                <option>Pediatrician</option>
+                <option>Dermatologist</option>
+                <option>Psychiatrist</option>
+                <option>Oncologist</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">License No.</label>
+              <input type="text" class="form-input" id="signup-license" placeholder="MCI/2020/..." />
+            </div>
+          </div>
+        </div>
+        <div id="patient-fields">
+          <div class="input-row">
+            <div class="form-group">
+              <label class="form-label">Date of Birth</label>
+              <input type="date" class="form-input" id="signup-dob" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Blood Group</label>
+              <select class="form-select" id="signup-blood">
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="handleSignup()">Create Account</button>
+        <p class="auth-switch">Already have an account? <a onclick="showPage('page-login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: DOCTOR DASHBOARD
+════════════════════════════════════ -->
+<div class="page" id="page-doctor">
+  <div class="dashboard-root">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🏥</div>
+        <div class="sidebar-logo-text">IntelliCare</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"></div>
+        <div class="sidebar-user-name" id="doctor-sidebar-name">Dr. Priya Sharma</div>
+        <div class="sidebar-user-role">Cardiologist</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <div class="nav-item active" onclick="showDoctorSection('overview')">
+          <span class="nav-item-icon"></span> Overview
+        </div>
+        <div class="nav-item" onclick="showDoctorSection('patients')">
+          <span class="nav-item-icon"></span> Patient List
+        </div>
+        <div class="nav-item" onclick="showDoctorSection('appointments')">
+          <span class="nav-item-icon"></span> Appointments
+          <span class="nav-badge">3</span>
+        </div>
+        <div class="nav-section-label">Clinical</div>
+        <div class="nav-item" onclick="showDoctorSection('prescriptions')">
+          <span class="nav-item-icon"></span> Prescriptions
+        </div>
+        <div class="nav-item" onclick="showDoctorSection('lab-orders')">
+          <span class="nav-item-icon"></span> Lab Orders
+          <span class="nav-badge" style="background:var(--yellow)">2</span>
+        </div>
+        <div class="nav-item" onclick="showDoctorSection('soap-notes')">
+          <span class="nav-item-icon"></span> SOAP Notes
+        </div>
+        <div class="nav-section-label">Tools</div>
+        <div class="nav-item" onclick="showDoctorSection('analytics')">
+          <span class="nav-item-icon"></span> Analytics
+        </div>
+        <div class="nav-item" onclick="showDoctorSection('messages')">
+          <span class="nav-item-icon"></span> Messages
+        </div>
+        <div class="nav-item" onclick="openAIModal()">
+          <span class="nav-item-icon"></span> AI Assistant
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="handleLogout()"> Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="top-bar">
+        <div class="top-bar-title" id="doctor-section-title">Overview</div>
+        <div class="top-bar-actions">
+          <button class="btn-add" onclick="openAIModal()" style="padding:8px 16px; font-size:13px;">🤖 AI Assistant</button>
+          <div class="icon-btn"><div class="notif-dot"></div></div>
+          <div class="icon-btn" onclick="handleLogout()"></div>
+        </div>
+      </div>
+
+      <div class="content-area">
+
+        <!-- OVERVIEW Section -->
+        <div class="sub-content active" id="doctor-overview">
+          <div class="stats-grid">
+            <div class="stat-card teal">
+              <div class="stat-icon"></div>
+              <div class="stat-value">48</div>
+              <div class="stat-label">Total Patients</div>
+              <div class="stat-change">↑ 3 this week</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon"></div>
+              <div class="stat-value">7</div>
+              <div class="stat-label">Today's Appointments</div>
+              <div class="stat-change">2 pending</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon"></div>
+              <div class="stat-value">4</div>
+              <div class="stat-label">Critical Patients</div>
+              <div class="stat-change" style="color:var(--red);">↑ 1 since yesterday</div>
+            </div>
+            <div class="stat-card yellow">
+              <div class="stat-icon"></div>
+              <div class="stat-value">12</div>
+              <div class="stat-label">Pending Lab Reports</div>
+              <div class="stat-change" style="color:var(--yellow);">3 critical</div>
+            </div>
+          </div>
+
+          <div class="grid-60-40 mb-20">
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title">Appointments</div>
+                <span class="badge teal">Last 7 days</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="activityChart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title">Alerts</div>
+                <span class="section-action">Mark all read</span>
+              </div>
+              <div class="alert-item critical">
+                <div class="alert-icon"></div>
+                <div>
+                  <div class="alert-title">Critical Lab Result</div>
+                  <div class="alert-msg">Mohammed Khan — HbA1c: 9.2% (Critical)</div>
+                </div>
+              </div>
+              <div class="alert-item high">
+                <div class="alert-icon"></div>
+                <div>
+                  <div class="alert-title">Follow-up Overdue</div>
+                  <div class="alert-msg">Rahul Verma — 5 days past due date</div>
+                </div>
+              </div>
+              <div class="alert-item medium">
+                <div class="alert-icon"></div>
+                <div>
+                  <div class="alert-title">Prescription Expiring</div>
+                  <div class="alert-msg">Anjali Singh — Metformin refill due</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title">Today's Schedule</div>
+                <span class="section-action">View all →</span>
+              </div>
+              <div class="appt-card">
+                <div class="appt-time">09:00</div>
+                <div class="appt-info">
+                  <div class="appt-name">Rahul Verma</div>
+                  <div class="appt-type">Follow-up · Hypertension</div>
+                </div>
+                <span class="appt-badge">Confirmed</span>
+              </div>
+              <div class="appt-card">
+                <div class="appt-time">10:30</div>
+                <div class="appt-info">
+                  <div class="appt-name">Anjali Singh</div>
+                  <div class="appt-type">Consultation · Chest pain</div>
+                </div>
+                <span class="appt-badge">Confirmed</span>
+              </div>
+              <div class="appt-card">
+                <div class="appt-time">11:00</div>
+                <div class="appt-info">
+                  <div class="appt-name">Mohammed Khan</div>
+                  <div class="appt-type">Emergency · Cardiac checkup</div>
+                </div>
+                <span class="appt-badge" style="background:var(--red-dim);color:var(--red);">Urgent</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title"> Condition Distribution</div>
+              </div>
+              <div class="chart-container">
+                <canvas id="conditionChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PATIENTS Section -->
+        <div class="sub-content" id="doctor-patients">
+          <div class="card mb-24">
+            <div class="section-header">
+              <div>
+                <div class="card-title">Patient List</div>
+                <div class="card-sub" style="margin-top:4px;">
+                  <span class="badge green" style="margin-right:6px;">● Stable</span>
+                  <span class="badge yellow" style="margin-right:6px;">● Moderate</span>
+                  <span class="badge red">● Critical</span>
+                </div>
+              </div>
+              <button class="btn-add">+ Add Patient</button>
+            </div>
+            <div style="margin-bottom:16px;">
+              <input class="form-input" placeholder=" Search patients by name, condition..." style="max-width:360px;" />
+            </div>
+            <div class="patient-list" id="patient-list-container">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PATIENT REPORT Section -->
+        <div class="sub-content" id="doctor-patient-report">
+          <div style="margin-bottom:20px;">
+            <button class="btn-add" onclick="showDoctorSection('patients')" style="background:var(--surface2); color:var(--text2); border-color:var(--border);">← Back to Patients</button>
+          </div>
+          <div class="card mb-20">
+            <div class="report-header">
+              <div class="report-avatar-large" id="report-avatar"></div>
+              <div style="flex:1;">
+                <div class="report-patient-name" id="report-patient-name">Patient Name</div>
+                <div class="report-meta">
+                  <div class="report-meta-item"><strong>Age:</strong> <span id="report-age">—</span></div>
+                  <div class="report-meta-item"><strong>Gender:</strong> <span id="report-gender">—</span></div>
+                  <div class="report-meta-item"><strong>Blood Group:</strong> <span id="report-blood">—</span></div>
+                  <div class="report-meta-item"><strong>Phone:</strong> <span id="report-phone">—</span></div>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                  <span class="badge teal"> IntelliCare Hospital</span>
+                  <span class="badge" id="report-severity-badge" style="background:var(--green-dim);color:var(--green);">● Stable</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn-add" onclick="showPrescriptionPad()"> Prescribe</button>
+                <button class="btn-add" onclick="showLabOrder()"> Lab Order</button>
+                <button class="btn-add" onclick="showSOAPNote()">SOAP Note</button>
+              </div>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-item-label">Address</div>
+                <div class="info-item-value" id="report-address">—</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Allergies</div>
+                <div class="info-item-value" id="report-allergies" style="color:var(--red)">—</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Chronic Conditions</div>
+                <div class="info-item-value" id="report-chronic">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vitals -->
+          <div class="card mb-20">
+            <div class="section-header">
+              <div class="card-title"> Current Vitals</div>
+              <span class="text-muted">Last updated: Today 09:15 AM</span>
+            </div>
+            <div class="grid-3" style="grid-template-columns: repeat(5, 1fr);">
+              <div class="vital-card">
+                <div class="vital-label">BP</div>
+                <div class="vital-value">128/82</div>
+                <div class="vital-unit">mmHg</div>
+                <div class="vital-status warning">Elevated</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">Heart Rate</div>
+                <div class="vital-value">74</div>
+                <div class="vital-unit">bpm</div>
+                <div class="vital-status normal">Normal</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">SpO₂</div>
+                <div class="vital-value">97%</div>
+                <div class="vital-unit">saturation</div>
+                <div class="vital-status normal">Normal</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">Temperature</div>
+                <div class="vital-value">98.4°</div>
+                <div class="vital-unit">Fahrenheit</div>
+                <div class="vital-status normal">Normal</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">Blood Sugar</div>
+                <div class="vital-value">186</div>
+                <div class="vital-unit">mg/dL</div>
+                <div class="vital-status critical">High</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Medications -->
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title"> Current Medications</div>
+                <span class="badge green">Active</span>
+              </div>
+              <div class="med-item">
+                <div class="med-icon"></div>
+                <div>
+                  <div class="med-name">Metformin 500mg</div>
+                  <div class="med-dosage">1-0-1 (Twice daily)</div>
+                  <div class="med-freq">After meals · 90 days</div>
+                </div>
+              </div>
+              <div class="med-item">
+                <div class="med-icon"></div>
+                <div>
+                  <div class="med-name">Amlodipine 5mg</div>
+                  <div class="med-dosage">0-0-1 (Once at night)</div>
+                  <div class="med-freq">Before sleep · 60 days</div>
+                </div>
+              </div>
+              <div class="med-item">
+                <div class="med-icon"></div>
+                <div>
+                  <div class="med-name">Atorvastatin 20mg</div>
+                  <div class="med-dosage">0-0-1 (Once at night)</div>
+                  <div class="med-freq">Before sleep · 60 days</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Timeline -->
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title">Visit History</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">March 28, 2025</div>
+                  <div class="timeline-title">Cardiology Checkup</div>
+                  <div class="timeline-desc">BP controlled, HbA1c improved to 7.2%. Continue current medications.</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">February 14, 2025</div>
+                  <div class="timeline-title">Lab Tests — Lipid Profile</div>
+                  <div class="timeline-desc">LDL: 142 mg/dL. Started Atorvastatin.</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">January 5, 2025</div>
+                  <div class="timeline-title">Follow-up Consultation</div>
+                  <div class="timeline-desc">Patient reported fatigue. ECG normal.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRESCRIPTIONS Section -->
+        <div class="sub-content" id="doctor-prescriptions">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> Prescription Writer</div>
+              <button class="btn-add" onclick="showDoctorSection('patients')" style="background:var(--teal); color:#fff; border:none;">Select Patient First</button>
+            </div>
+            <div class="rx-pad">
+              <div class="rx-header">
+                <div class="rx-symbol">℞</div>
+                <div class="rx-doctor-info">
+                  <div class="rx-doctor-name" id="rx-doctor-name">Dr. Priya Sharma</div>
+                  <div class="rx-doctor-spec">Cardiologist · IntelliCare Hospital, Delhi</div>
+                </div>
+                <div style="text-align:right; font-size:12px; color:var(--text2);">
+                  <div id="rx-date"></div>
+                  <div>Reg: MCI/2015/54321</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Patient</label>
+                <select class="form-select" id="rx-patient">
+                  <option>Select patient...</option>
+                  <option>Rahul Verma — 38 M</option>
+                  <option>Anjali Singh — 31 F</option>
+                  <option>Mohammed Khan — 48 M</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Diagnosis</label>
+                <input class="form-input" placeholder="Enter diagnosis..." />
+              </div>
+              <div class="form-label" style="margin-bottom:10px;">MEDICINES</div>
+              <div id="rx-meds">
+                <div class="rx-med-row">
+                  <input class="rx-input-sm" placeholder="Medicine name..." />
+                  <input class="rx-input-sm" placeholder="Dosage" />
+                  <input class="rx-input-sm" placeholder="Frequency" />
+                  <input class="rx-input-sm" placeholder="Days" />
+                  <button class="btn-remove" onclick="this.closest('.rx-med-row').remove()">−</button>
+                </div>
+              </div>
+              <button class="btn-add" onclick="addRxRow()" style="margin-top:8px;">+ Add Medicine</button>
+              <div class="divider"></div>
+              <div class="input-row">
+                <div class="form-group">
+                  <label class="form-label">Advice</label>
+                  <input class="form-input" placeholder="Dietary advice, restrictions..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Next Visit</label>
+                  <input type="date" class="form-input" />
+                </div>
+              </div>
+              <button class="btn-primary" style="margin-top:4px;"> Save Prescription</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB ORDERS Section -->
+        <div class="sub-content" id="doctor-lab-orders">
+          <div class="card mb-20">
+            <div class="section-header">
+              <div class="card-title"> Lab Orders</div>
+              <button class="btn-add">+ New Order</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="appt-card" style="padding:16px;">
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                    <div class="patient-name">Mohammed Khan</div>
+                    <span class="lab-badge critical"> Critical Priority</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--text2);">Tests: HbA1c, Fasting Blood Sugar, Lipid Profile, Kidney Function</div>
+                  <div style="font-size:11px; color:var(--text3); margin-top:4px; font-family:var(--mono);">Ordered: Apr 8, 2025</div>
+                </div>
+                <span class="lab-badge pending"> Pending</span>
+              </div>
+              <div class="appt-card" style="padding:16px;">
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                    <div class="patient-name">Rahul Verma</div>
+                    <span class="lab-badge" style="background:var(--blue)15; color:var(--blue);">Routine</span>
+                  </div>
+                  <div style="font-size:13px; color:var(--text2);">Tests: CBC, Thyroid Profile (T3, T4, TSH)</div>
+                  <div style="font-size:11px; color:var(--text3); margin-top:4px; font-family:var(--mono);">Ordered: Apr 5, 2025</div>
+                </div>
+                <span class="lab-badge completed">✓ Completed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOAP NOTES Section -->
+        <div class="sub-content" id="doctor-soap-notes">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> Clinical Note (SOAP)</div>
+              <select class="form-select" style="width:200px; padding:8px 12px; font-size:13px;">
+                <option>Rahul Verma</option>
+                <option>Anjali Singh</option>
+                <option>Mohammed Khan</option>
+              </select>
+            </div>
+            <div class="soap-section">
+              <div class="soap-label">S — Subjective</div>
+              <textarea class="soap-textarea" placeholder="What the patient reports: symptoms, history, complaints..."></textarea>
+            </div>
+            <div class="soap-section">
+              <div class="soap-label">O — Objective</div>
+              <textarea class="soap-textarea" placeholder="Vitals, examination findings, lab results..."></textarea>
+            </div>
+            <div class="soap-section">
+              <div class="soap-label">A — Assessment</div>
+              <textarea class="soap-textarea" placeholder="Diagnosis, differential diagnoses..."></textarea>
+            </div>
+            <div class="soap-section">
+              <div class="soap-label">P — Plan</div>
+              <textarea class="soap-textarea" placeholder="Treatment plan, medications, follow-up instructions..."></textarea>
+            </div>
+            <button class="btn-primary" style="margin-top:8px;"> Save Note</button>
+          </div>
+        </div>
+
+        <!-- ANALYTICS Section -->
+        <div class="sub-content" id="doctor-analytics">
+          <div class="stats-grid" style="margin-bottom:24px;">
+            <div class="stat-card teal">
+              <div class="stat-icon"></div>
+              <div class="stat-value">94%</div>
+              <div class="stat-label">Recovery Rate</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon"></div>
+              <div class="stat-value">4.9</div>
+              <div class="stat-label">Patient Rating</div>
+            </div>
+            <div class="stat-card yellow">
+              <div class="stat-icon"></div>
+              <div class="stat-value">18min</div>
+              <div class="stat-label">Avg. Consultation</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon"></div>
+              <div class="stat-value">87%</div>
+              <div class="stat-label">Follow-up Rate</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px;">Patient Flow (Monthly)</div>
+              <div class="chart-container">
+                <canvas id="flowChart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px;">Diagnosis Distribution</div>
+              <div class="chart-container">
+                <canvas id="diagChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MESSAGES Section -->
+        <div class="sub-content" id="doctor-messages">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title">Patient Messages</div>
+              <span class="nav-badge" style="position:static;">3 Unread</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="patient-row">
+                <div class="patient-avatar"></div>
+                <div class="patient-info">
+                  <div class="patient-name">Rahul Verma <span style="font-size:11px; color:var(--teal);">● Unread</span></div>
+                  <div class="patient-detail">Doctor, I'm experiencing some chest tightness today...</div>
+                  <div style="font-size:11px; color:var(--text3); margin-top:2px;">2 hours ago</div>
+                </div>
+              </div>
+              <div class="patient-row">
+                <div class="patient-avatar"></div>
+                <div class="patient-info">
+                  <div class="patient-name">Anjali Singh</div>
+                  <div class="patient-detail">Thank you for the prescription doctor!</div>
+                  <div style="font-size:11px; color:var(--text3); margin-top:2px;">Yesterday</div>
+                </div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex; gap:10px;">
+              <input class="form-input" placeholder="Type a message..." style="flex:1;" />
+              <button class="btn-primary" style="width:100px;">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- APPOINTMENTS Section -->
+        <div class="sub-content" id="doctor-appointments">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> Appointment Calendar</div>
+              <button class="btn-add">+ New Appointment</button>
+            </div>
+            <div class="grid-2">
+              <div>
+                <div class="form-label" style="margin-bottom:12px;">UPCOMING — NEXT 7 DAYS</div>
+                <div class="appt-card">
+                  <div class="appt-time">Apr 10<br><span style="font-size:11px;">09:00</span></div>
+                  <div class="appt-info">
+                    <div class="appt-name">Rahul Verma</div>
+                    <div class="appt-type">Follow-up · Hypertension monitoring</div>
+                  </div>
+                  <span class="appt-badge">Confirmed</span>
+                </div>
+                <div class="appt-card">
+                  <div class="appt-time">Apr 11<br><span style="font-size:11px;">11:30</span></div>
+                  <div class="appt-info">
+                    <div class="appt-name">Anjali Singh</div>
+                    <div class="appt-type">Consultation · Chest pain evaluation</div>
+                  </div>
+                  <span class="appt-badge">Scheduled</span>
+                </div>
+                <div class="appt-card">
+                  <div class="appt-time">Apr 12<br><span style="font-size:11px;">14:00</span></div>
+                  <div class="appt-info">
+                    <div class="appt-name">Mohammed Khan</div>
+                    <div class="appt-type">Emergency Checkup · Cardiac</div>
+                  </div>
+                  <span class="appt-badge" style="background:var(--red-dim);color:var(--red);">Urgent</span>
+                </div>
+              </div>
+              <div>
+                <div class="form-label" style="margin-bottom:12px;">SCHEDULE NEW</div>
+                <div class="form-group">
+                  <label class="form-label">Patient</label>
+                  <select class="form-select">
+                    <option>Rahul Verma</option>
+                    <option>Anjali Singh</option>
+                    <option>Mohammed Khan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Date & Time</label>
+                  <input type="datetime-local" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Type</label>
+                  <select class="form-select">
+                    <option>Consultation</option>
+                    <option>Follow-up</option>
+                    <option>Emergency</option>
+                    <option>Checkup</option>
+                  </select>
+                </div>
+                <button class="btn-primary">Book Appointment</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- content-area -->
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE: PATIENT DASHBOARD
+════════════════════════════════════ -->
+<div class="page" id="page-patient">
+  <div class="dashboard-root">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon"></div>
+        <div class="sidebar-logo-text">IntelliCare</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"></div>
+        <div class="sidebar-user-name" id="patient-sidebar-name">Rahul Verma</div>
+        <div class="sidebar-user-role" style="color:var(--blue);">Patient</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">My Health</div>
+        <div class="nav-item active" onclick="showPatientSection('overview')">
+          <span class="nav-item-icon"></span> Overview
+        </div>
+        <div class="nav-item" onclick="showPatientSection('reports')">
+          <span class="nav-item-icon"></span> Health Reports
+        </div>
+        <div class="nav-item" onclick="showPatientSection('medications')">
+          <span class="nav-item-icon"></span> Medications
+        </div>
+        <div class="nav-item" onclick="showPatientSection('appointments')">
+          <span class="nav-item-icon"></span> Appointments
+        </div>
+        <div class="nav-section-label">Profile</div>
+        <div class="nav-item" onclick="showPatientSection('profile')">
+          <span class="nav-item-icon"></span> My Profile
+        </div>
+        <div class="nav-item" onclick="showPatientSection('messages')">
+          <span class="nav-item-icon"></span> Messages
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="handleLogout()"> Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="top-bar">
+        <div class="top-bar-title" id="patient-section-title">Overview</div>
+        <div class="top-bar-actions">
+          <div class="icon-btn"></div>
+        </div>
+      </div>
+
+      <div class="content-area">
+
+        <!-- OVERVIEW -->
+        <div class="sub-content active" id="patient-overview">
+          <div class="stats-grid" style="grid-template-columns: repeat(3,1fr);">
+            <div class="stat-card teal">
+              <div class="stat-icon"></div>
+              <div class="stat-value">74</div>
+              <div class="stat-label">Heart Rate (bpm)</div>
+              <div class="stat-change">Normal range</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon"></div>
+              <div class="stat-value">128/82</div>
+              <div class="stat-label">Blood Pressure</div>
+              <div class="stat-change" style="color:var(--yellow);">Slightly elevated</div>
+            </div>
+            <div class="stat-card yellow">
+              <div class="stat-icon"></div>
+              <div class="stat-value">186</div>
+              <div class="stat-label">Blood Sugar (mg/dL)</div>
+              <div class="stat-change" style="color:var(--red);">Above normal</div>
+            </div>
+          </div>
+
+          <div class="grid-60-40 mb-20">
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title"> Vitals Trend (6 Months)</div>
+                <div style="display:flex; gap:8px;">
+                  <span class="badge teal">BP</span>
+                  <span class="badge" style="background:#e2555520;color:#e25555;">Sugar</span>
+                </div>
+              </div>
+              <div class="chart-container" style="height:240px;">
+                <canvas id="patientVitalsChart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title"> Health Score</div>
+              </div>
+              <div class="health-score">72</div>
+              <div style="text-align:center; font-size:13px; color:var(--text2); margin-bottom:16px;">Overall Health Index</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:4px;">
+                    <span>Cardiovascular</span><span style="color:var(--yellow);">65%</span>
+                  </div>
+                  <div style="height:6px; background:var(--border); border-radius:3px;">
+                    <div style="height:100%; width:65%; background:var(--yellow); border-radius:3px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:4px;">
+                    <span>Metabolic</span><span style="color:var(--red);">58%</span>
+                  </div>
+                  <div style="height:6px; background:var(--border); border-radius:3px;">
+                    <div style="height:100%; width:58%; background:var(--red); border-radius:3px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:4px;">
+                    <span>Fitness</span><span style="color:var(--green);">80%</span>
+                  </div>
+                  <div style="height:6px; background:var(--border); border-radius:3px;">
+                    <div style="height:100%; width:80%; background:var(--green); border-radius:3px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title"> Upcoming Appointments</div>
+              </div>
+              <div class="appt-card">
+                <div class="appt-time">Apr 12<br>09:00</div>
+                <div class="appt-info">
+                  <div class="appt-name">Dr. Priya Sharma</div>
+                  <div class="appt-type">Follow-up · Cardiology</div>
+                </div>
+                <span class="appt-badge">Confirmed</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-header">
+                <div class="card-title">Today's Medicines</div>
+              </div>
+              <div class="med-item">
+                <div class="med-icon"></div>
+                <div>
+                  <div class="med-name">Metformin 500mg</div>
+                  <div class="med-dosage">Morning + Evening — After meals</div>
+                  <div class="med-freq" style="color:var(--green);">✓ Morning taken</div>
+                </div>
+              </div>
+              <div class="med-item">
+                <div class="med-icon"></div>
+                <div>
+                  <div class="med-name">Amlodipine 5mg</div>
+                  <div class="med-dosage">Night — Before sleep</div>
+                  <div class="med-freq" style="color:var(--text3);">○ Due tonight</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HEALTH REPORTS -->
+        <div class="sub-content" id="patient-reports">
+          <div class="card mb-20">
+            <div class="section-header">
+              <div class="card-title"> Full Health Report</div>
+              <button class="btn-add" style="background:var(--teal); color:#fff; border:none; padding:9px 18px;"> Download PDF</button>
+            </div>
+            <div class="grid-3" style="margin-bottom:24px;">
+              <div class="vital-card">
+                <div class="vital-label">Last BP</div>
+                <div class="vital-value" style="font-size:20px;">128/82</div>
+                <div class="vital-unit">mmHg · Apr 8</div>
+                <div class="vital-status warning">Elevated</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">HbA1c</div>
+                <div class="vital-value">7.2%</div>
+                <div class="vital-unit">Mar 28, 2025</div>
+                <div class="vital-status warning">Above Target</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">LDL Cholesterol</div>
+                <div class="vital-value">142</div>
+                <div class="vital-unit">mg/dL</div>
+                <div class="vital-status warning">High</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">Creatinine</div>
+                <div class="vital-value">0.9</div>
+                <div class="vital-unit">mg/dL</div>
+                <div class="vital-status normal">Normal</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">Hemoglobin</div>
+                <div class="vital-value">13.8</div>
+                <div class="vital-unit">g/dL</div>
+                <div class="vital-status normal">Normal</div>
+              </div>
+              <div class="vital-card">
+                <div class="vital-label">TSH</div>
+                <div class="vital-value">2.1</div>
+                <div class="vital-unit">mIU/L</div>
+                <div class="vital-status normal">Normal</div>
+              </div>
+            </div>
+            <div class="card-title" style="margin-bottom:16px;" Blood Pressure History</div>
+            <div class="chart-container" style="height:260px;">
+              <canvas id="bpHistoryChart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px;"> Blood Sugar Trend</div>
+              <div class="chart-container">
+                <canvas id="sugarChart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px;"> Weight Progress</div>
+              <div class="chart-container">
+                <canvas id="weightChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEDICATIONS -->
+        <div class="sub-content" id="patient-medications">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> My Medications</div>
+              <span class="badge green">3 Active</span>
+            </div>
+            <div class="med-item">
+              <div class="med-icon"></div>
+              <div style="flex:1;">
+                <div class="med-name">Metformin 500mg</div>
+                <div class="med-dosage">1-0-1 · After meals</div>
+                <div class="med-freq">Prescribed by Dr. Priya Sharma · 90 days · Expires June 15</div>
+              </div>
+              <span class="badge green">Active</span>
+            </div>
+            <div class="med-item">
+              <div class="med-icon"></div>
+              <div style="flex:1;">
+                <div class="med-name">Amlodipine 5mg</div>
+                <div class="med-dosage">0-0-1 · Before sleep</div>
+                <div class="med-freq">Prescribed by Dr. Priya Sharma · 60 days · Expires May 10</div>
+              </div>
+              <span class="badge green">Active</span>
+            </div>
+            <div class="med-item">
+              <div class="med-icon"></div>
+              <div style="flex:1;">
+                <div class="med-name">Atorvastatin 20mg</div>
+                <div class="med-dosage">0-0-1 · Before sleep</div>
+                <div class="med-freq">Prescribed by Dr. Priya Sharma · 60 days · Expires May 10</div>
+              </div>
+              <span class="badge green">Active</span>
+            </div>
+            <div class="divider"></div>
+            <div class="section-title" style="margin-bottom:12px;">Past Medications</div>
+            <div class="med-item" style="opacity:0.6;">
+              <div class="med-icon"></div>
+              <div style="flex:1;">
+                <div class="med-name">Ramipril 5mg</div>
+                <div class="med-dosage">1-0-0 · Morning</div>
+                <div class="med-freq">Jan 2025 – Mar 2025</div>
+              </div>
+              <span class="badge" style="background:var(--border); color:var(--text2);">Completed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="sub-content" id="patient-profile">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> Personal Information</div>
+              <button class="btn-add">Edit Profile</button>
+            </div>
+            <div class="info-grid" style="grid-template-columns: repeat(3,1fr);">
+              <div class="info-item">
+                <div class="info-item-label">Full Name</div>
+                <div class="info-item-value" id="profile-name">Rahul Verma</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Date of Birth</div>
+                <div class="info-item-value">June 15, 1985</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Blood Group</div>
+                <div class="info-item-value" style="color:var(--red);">O+</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Phone</div>
+                <div class="info-item-value">+91 98112 23344</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Allergies</div>
+                <div class="info-item-value" style="color:var(--red);">Penicillin</div>
+              </div>
+              <div class="info-item">
+                <div class="info-item-label">Chronic Conditions</div>
+                <div class="info-item-value">Hypertension, Diabetes T2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APPOINTMENTS -->
+        <div class="sub-content" id="patient-appointments">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> My Appointments</div>
+              <button class="btn-add">+ Book New</button>
+            </div>
+            <div class="appt-card" style="padding:16px;">
+              <div class="appt-time">Apr 12<br>09:00</div>
+              <div class="appt-info">
+                <div class="appt-name">Dr. Priya Sharma · Cardiology</div>
+                <div class="appt-type">IntelliCare Hospital, Delhi · Follow-up</div>
+              </div>
+              <span class="appt-badge">Upcoming</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MESSAGES -->
+        <div class="sub-content" id="patient-messages">
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title"> Messages</div>
+            </div>
+            <div class="patient-row" style="margin-bottom:12px;">
+              <div class="patient-avatar"></div>
+              <div class="patient-info">
+                <div class="patient-name">Dr. Priya Sharma</div>
+                <div class="patient-detail">Please monitor your BP daily and take medicine regularly.</div>
+                <div style="font-size:11px; color:var(--text3); margin-top:2px;">Apr 8, 2025</div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex; gap:10px;">
+              <input class="form-input" placeholder="Message your doctor..." style="flex:1;" />
+              <button class="btn-primary" style="width:100px;">Send</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     AI ASSISTANT MODAL
+════════════════════════════════════ -->
+<div class="modal-overlay" id="ai-modal">
+  <div class="ai-modal">
+    <div class="ai-modal-header">
+      <div class="ai-avatar"></div>
+      <div>
+        <div class="ai-name">IntelliCare AI Assistant</div>
+        <div class="ai-status">● Online · Clinical Decision Support</div>
+      </div>
+      <button class="ai-close" onclick="closeAIModal()">✕</button>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-bubble bot">
+        Hello Dr. Sharma! 👋 I'm your clinical AI assistant. I can help you with:<br><br>
+        • Drug interactions & dosage guidance<br>
+        • Differential diagnosis suggestions<br>
+        • Patient risk assessment<br>
+        • Lab result interpretation<br>
+        • Treatment protocol references
+      </div>
+      <div>
+        <div class="ai-suggestions">
+          <span class="ai-suggestion-chip" onclick="sendAISuggestion(this)">Drug interactions for Metformin</span>
+          <span class="ai-suggestion-chip" onclick="sendAISuggestion(this)">Interpret HbA1c 9.2%</span>
+          <span class="ai-suggestion-chip" onclick="sendAISuggestion(this)">BP management protocol</span>
+          <span class="ai-suggestion-chip" onclick="sendAISuggestion(this)">Statin therapy guidelines</span>
+        </div>
+      </div>
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-input" id="ai-input" placeholder="Ask anything clinical..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
+      <button class="ai-send-btn" onclick="sendAIMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentUser = null;
+let selectedRole = 'patient';
+
+const API = 'http://localhost:5000/api';
+
+// Demo patients data
+const demoPaitents = [
+  { id: 1, name: 'Rahul Verma', age: 38, gender: 'Male', phone: '9811223344', condition: 'moderate', blood: 'O+', address: 'A-45 Rajouri Garden, Delhi', allergies: 'Penicillin', chronic: 'Hypertension, Diabetes Type 2' },
+  { id: 2, name: 'Anjali Singh', age: 31, gender: 'Female', phone: '9922334455', condition: 'stable', blood: 'B+', address: 'C-12 Lajpat Nagar, Delhi', allergies: 'None', chronic: 'None' },
+  { id: 3, name: 'Mohammed Khan', age: 48, gender: 'Male', phone: '9933445566', condition: 'critical', blood: 'A+', address: 'Sector 15, Noida', allergies: 'Aspirin', chronic: 'Heart Disease, Hypertension' },
+  { id: 4, name: 'Sunita Gupta', age: 55, gender: 'Female', phone: '9844556677', condition: 'stable', blood: 'AB+', address: 'Dwarka Sector 10, Delhi', allergies: 'Sulfa drugs', chronic: 'Osteoporosis' },
+  { id: 5, name: 'Vikram Malhotra', age: 42, gender: 'Male', phone: '9766778899', condition: 'moderate', blood: 'A-', address: 'Gurgaon Sector 56', allergies: 'None', chronic: 'Asthma' },
+];
+
+// ═══════════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setRole(role) {
+  selectedRole = role;
+  document.getElementById('role-patient').classList.toggle('active', role === 'patient');
+  document.getElementById('role-doctor').classList.toggle('active', role === 'doctor');
+  document.getElementById('doctor-fields').style.display = role === 'doctor' ? 'block' : 'none';
+  document.getElementById('patient-fields').style.display = role === 'patient' ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  if (!email || !password) {
+    errEl.textContent = 'Please enter email and password.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('login-btn');
+  btn.innerHTML = '<span class="loading-spinner"></span>Signing in...';
+  btn.disabled = true;
+
+  try {
+    const resp = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await resp.json();
+
+    if (!resp.ok) throw new Error(data.error || 'Login failed');
+
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    currentUser = data.user;
+    redirectAfterLogin(data.user.role);
+
+  } catch (err) {
+    // Demo mode fallback
+    const demoUsers = {
+      'doctor@IntelliCare.in': { id: 1, name: 'Dr. Priya Sharma', email: 'doctor@IntelliCare.in', role: 'doctor' },
+      'patient@IntelliCare.in': { id: 2, name: 'Rahul Verma', email: 'patient@IntelliCare.in', role: 'patient' },
+    };
+    const user = demoUsers[email];
+    if (user && password === 'password123') {
+      currentUser = user;
+      localStorage.setItem('user', JSON.stringify(user));
+      redirectAfterLogin(user.role);
+    } else {
+      errEl.textContent = 'Invalid email or password. Try demo credentials.';
+      errEl.style.display = 'block';
+    }
+  } finally {
+    btn.innerHTML = 'Sign In';
+    btn.disabled = false;
+  }
+}
+
+async function handleSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const errEl = document.getElementById('signup-error');
+  errEl.style.display = 'none';
+
+  if (!name || !email || !password) {
+    errEl.textContent = 'All fields are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const body = { name, email, password, role: selectedRole,
+    phone: document.getElementById('signup-phone').value,
+    ...(selectedRole === 'doctor' ? {
+      specialization: document.getElementById('signup-spec').value,
+      license_no: document.getElementById('signup-license').value,
+    } : {
+      dob: document.getElementById('signup-dob').value,
+      blood_group: document.getElementById('signup-blood').value,
+    })
+  };
+
+  try {
+    const resp = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Registration failed');
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    currentUser = data.user;
+    redirectAfterLogin(data.user.role);
+  } catch (err) {
+    // Demo signup - just redirect
+    const user = { id: Date.now(), name, email, role: selectedRole };
+    currentUser = user;
+    redirectAfterLogin(selectedRole);
+  }
+}
+
+function redirectAfterLogin(role) {
+  if (role === 'doctor') {
+    showPage('page-doctor');
+    document.getElementById('doctor-sidebar-name').textContent = currentUser.name;
+    initDoctorDashboard();
+  } else {
+    showPage('page-patient');
+    document.getElementById('patient-sidebar-name').textContent = currentUser.name;
+    document.getElementById('profile-name').textContent = currentUser.name;
+    initPatientDashboard();
+  }
+}
+
+function handleLogout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  currentUser = null;
+  showPage('page-login');
+}
+
+// ═══════════════════════════════════════════
+// DOCTOR DASHBOARD
+// ═══════════════════════════════════════════
+function showDoctorSection(section) {
+  document.querySelectorAll('#page-doctor .sub-content').forEach(el => el.classList.remove('active'));
+  document.getElementById(`doctor-${section}`)?.classList.add('active');
+  document.querySelectorAll('#page-doctor .nav-item').forEach(el => el.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+
+  const titles = {
+    overview: 'Overview', patients: 'Patient List', appointments: 'Appointments',
+    prescriptions: 'Prescriptions', 'lab-orders': 'Lab Orders', 'soap-notes': 'SOAP Notes',
+    analytics: 'Analytics', messages: 'Messages', 'patient-report': 'Patient Report'
+  };
+  document.getElementById('doctor-section-title').textContent = titles[section] || section;
+
+  if (section === 'analytics') setTimeout(initAnalyticsCharts, 100);
+  if (section === 'patients') renderPatientList();
+}
+
+function initDoctorDashboard() {
+  document.getElementById('rx-date').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  renderPatientList();
+  setTimeout(initDoctorCharts, 200);
+}
+
+function renderPatientList() {
+  const container = document.getElementById('patient-list-container');
+  if (!container) return;
+  container.innerHTML = demoPaitents.map(p => `
+    <div class="patient-row" onclick="openPatientReport(${p.id})">
+      <div class="patient-status-dot ${p.condition}"></div>
+      <div class="patient-avatar">${p.gender === 'Female' ? '👩' : '🧑'}</div>
+      <div class="patient-info">
+        <div class="patient-name">${p.name}</div>
+        <div class="patient-detail">${p.age} yrs · ${p.gender} · ${p.blood} · ${p.chronic}</div>
+      </div>
+      <span class="patient-condition ${p.condition}">${p.condition.charAt(0).toUpperCase() + p.condition.slice(1)}</span>
+    </div>
+  `).join('');
+}
+
+function openPatientReport(id) {
+  const p = demoPaitents.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('report-patient-name').textContent = p.name;
+  document.getElementById('report-age').textContent = p.age;
+  document.getElementById('report-gender').textContent = p.gender;
+  document.getElementById('report-blood').textContent = p.blood;
+  document.getElementById('report-phone').textContent = p.phone;
+  document.getElementById('report-address').textContent = p.address;
+  document.getElementById('report-allergies').textContent = p.allergies;
+  document.getElementById('report-chronic').textContent = p.chronic;
+  document.getElementById('report-avatar').textContent = p.gender === 'Female' ? '👩' : '🧑';
+  const sev = document.getElementById('report-severity-badge');
+  const colors = { stable: ['var(--green-dim)', 'var(--green)'], moderate: ['var(--yellow-dim)', 'var(--yellow)'], critical: ['var(--red-dim)', 'var(--red)'] };
+  const [bg, fg] = colors[p.condition];
+  sev.style.background = bg; sev.style.color = fg;
+  sev.textContent = `● ${p.condition.charAt(0).toUpperCase() + p.condition.slice(1)}`;
+  showDoctorSection('patient-report');
+}
+
+function addRxRow() {
+  const row = document.createElement('div');
+  row.className = 'rx-med-row';
+  row.innerHTML = `
+    <input class="rx-input-sm" placeholder="Medicine name..." />
+    <input class="rx-input-sm" placeholder="Dosage" />
+    <input class="rx-input-sm" placeholder="Frequency" />
+    <input class="rx-input-sm" placeholder="Days" />
+    <button class="btn-remove" onclick="this.closest('.rx-med-row').remove()">−</button>
+  `;
+  document.getElementById('rx-meds').appendChild(row);
+}
+
+function initDoctorCharts() {
+  const actCtx = document.getElementById('activityChart')?.getContext('2d');
+  if (actCtx) new Chart(actCtx, {
+    type: 'line',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Appointments',
+        data: [5, 8, 6, 9, 7, 4, 3],
+        borderColor: '#00c2a8',
+        backgroundColor: '#00c2a815',
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: '#00c2a8',
+        pointRadius: 4,
+      }]
+    },
+    options: chartOpts('Appointments', '#00c2a8')
+  });
+
+  const condCtx = document.getElementById('conditionChart')?.getContext('2d');
+  if (condCtx) new Chart(condCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Stable', 'Moderate', 'Critical'],
+      datasets: [{ data: [28, 14, 6], backgroundColor: ['#4caf7d', '#f5a623', '#e25555'], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { color: '#8892b0', font: { family: 'Sora' }, padding: 16 } } }
+    }
+  });
+}
+
+function initAnalyticsCharts() {
+  const flowCtx = document.getElementById('flowChart')?.getContext('2d');
+  if (flowCtx && !flowCtx.chart) new Chart(flowCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+      datasets: [
+        { label: 'New', data: [8, 12, 7, 15, 10, 13], backgroundColor: '#00c2a8' },
+        { label: 'Follow-up', data: [22, 28, 25, 32, 27, 30], backgroundColor: '#4a90e250' }
+      ]
+    },
+    options: chartOpts('Patients', '#00c2a8')
+  });
+
+  const diagCtx = document.getElementById('diagChart')?.getContext('2d');
+  if (diagCtx) new Chart(diagCtx, {
+    type: 'pie',
+    data: {
+      labels: ['Hypertension', 'Diabetes', 'Cardiac', 'Respiratory', 'Other'],
+      datasets: [{ data: [35, 28, 18, 10, 9], backgroundColor: ['#00c2a8', '#4a90e2', '#e25555', '#f5a623', '#4caf7d'], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8892b0', font: { family: 'Sora' } } } } }
+  });
+}
+
+// ═══════════════════════════════════════════
+// PATIENT DASHBOARD
+// ═══════════════════════════════════════════
+function showPatientSection(section) {
+  document.querySelectorAll('#page-patient .sub-content').forEach(el => el.classList.remove('active'));
+  document.getElementById(`patient-${section}`)?.classList.add('active');
+  document.querySelectorAll('#page-patient .nav-item').forEach(el => el.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+  const titles = { overview: 'Overview', reports: 'Health Reports', medications: 'My Medications', appointments: 'Appointments', profile: 'My Profile', messages: 'Messages' };
+  document.getElementById('patient-section-title').textContent = titles[section] || section;
+  if (section === 'reports') setTimeout(initPatientReportCharts, 100);
+}
+
+function initPatientDashboard() {
+  setTimeout(initPatientMainCharts, 200);
+}
+
+function initPatientMainCharts() {
+  const ctx = document.getElementById('patientVitalsChart')?.getContext('2d');
+  if (ctx) new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+      datasets: [
+        { label: 'Systolic BP', data: [135, 130, 128, 132, 126, 128], borderColor: '#00c2a8', tension: 0.4, fill: false, pointBackgroundColor: '#00c2a8' },
+        { label: 'Blood Sugar', data: [195, 188, 180, 192, 178, 186], borderColor: '#e25555', tension: 0.4, fill: false, pointBackgroundColor: '#e25555' }
+      ]
+    },
+    options: chartOpts('Value', '#00c2a8')
+  });
+}
+
+function initPatientReportCharts() {
+  const bpCtx = document.getElementById('bpHistoryChart')?.getContext('2d');
+  if (bpCtx && !bpCtx._chart) {
+    bpCtx._chart = new Chart(bpCtx, {
+      type: 'line',
+      data: {
+        labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+        datasets: [
+          { label: 'Systolic', data: [135, 130, 128, 132, 126, 128, 128], borderColor: '#00c2a8', tension: 0.4, fill: false },
+          { label: 'Diastolic', data: [88, 85, 83, 87, 82, 84, 82], borderColor: '#4a90e2', tension: 0.4, fill: false }
+        ]
+      },
+      options: chartOpts('mmHg', '#00c2a8')
+    });
+  }
+
+  const sCtx = document.getElementById('sugarChart')?.getContext('2d');
+  if (sCtx && !sCtx._chart) {
+    sCtx._chart = new Chart(sCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+        datasets: [{ label: 'Fasting Sugar', data: [195, 188, 180, 192, 178, 186], backgroundColor: '#f5a62370', borderColor: '#f5a623', borderWidth: 1 }]
+      },
+      options: chartOpts('mg/dL', '#f5a623')
+    });
+  }
+
+  const wCtx = document.getElementById('weightChart')?.getContext('2d');
+  if (wCtx && !wCtx._chart) {
+    wCtx._chart = new Chart(wCtx, {
+      type: 'line',
+      data: {
+        labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+        datasets: [{ label: 'Weight', data: [72, 71.5, 71, 70.5, 71, 70], borderColor: '#4caf7d', tension: 0.4, fill: true, backgroundColor: '#4caf7d15' }]
+      },
+      options: chartOpts('kg', '#4caf7d')
+    });
+  }
+}
+
+// ═══════════════════════════════════════════
+// CHART DEFAULTS
+// ═══════════════════════════════════════════
+function chartOpts(yLabel, color) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#8892b0', font: { family: 'Sora', size: 12 }, boxWidth: 12 } }
+    },
+    scales: {
+      x: { ticks: { color: '#8892b0', font: { family: 'Sora' } }, grid: { color: '#1e2640' } },
+      y: { ticks: { color: '#8892b0', font: { family: 'Sora' } }, grid: { color: '#1e2640' }, title: { display: true, text: yLabel, color: '#8892b0' } }
+    }
+  };
+}
+
+// ═══════════════════════════════════════════
+// AI MODAL
+// ═══════════════════════════════════════════
+function openAIModal() {
+  document.getElementById('ai-modal').classList.add('open');
+}
+
+function closeAIModal() {
+  document.getElementById('ai-modal').classList.remove('open');
+}
+
+function sendAISuggestion(el) {
+  document.getElementById('ai-input').value = el.textContent;
+  sendAIMessage();
+}
+
+const aiResponses = {
+  'drug interactions for metformin': 'Metformin interactions to watch:\n\n• **Contrast dye**: Hold 48h before/after iodinated contrast\n• **Alcohol**: Increases lactic acidosis risk\n• **Topiramate**: May increase metformin levels\n• **Carbonic anhydrase inhibitors**: Lactic acidosis risk\n\nGenerally safe with most antihypertensives.',
+  'interpret hba1c 9.2%': 'HbA1c 9.2% indicates **poor glycemic control**:\n\n• Normal: <5.7%\n• Prediabetes: 5.7–6.4%\n• Diabetes target: <7%\n• **9.2% = significantly above target**\n\nRecommend: Intensify medication regimen, dietary counseling, consider adding basal insulin or GLP-1 agonist.',
+  'bp management protocol': 'For Stage 1 HTN (130-139/80-89):\n\n1. Lifestyle modifications (4 weeks)\n2. First-line: ACE inhibitor or ARB\n3. If uncontrolled: Add CCB or thiazide\n4. Target: <130/80 mmHg\n\nFor high CV risk patients, start pharmacotherapy immediately.',
+  'statin therapy guidelines': 'ACC/AHA Statin Guidelines:\n\n• High-intensity: LDL >190 or prior ASCVD\n• Moderate-intensity: 40-75yo with diabetes\n• Low-to-moderate: 10yr ASCVD risk >7.5%\n\n**Atorvastatin 40-80mg** preferred for high-intensity.',
+};
+
+function sendAIMessage() {
+  const input = document.getElementById('ai-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  const container = document.getElementById('ai-messages');
+  container.innerHTML += `<div class="ai-bubble user">${msg}</div>`;
+  input.value = '';
+  container.scrollTop = container.scrollHeight;
+
+  setTimeout(() => {
+    const key = msg.toLowerCase();
+    let response = 'I can help with drug interactions, diagnosis support, treatment protocols, and clinical guidelines. Please ask a specific clinical question.';
+    for (const [k, v] of Object.entries(aiResponses)) {
+      if (key.includes(k.split(' ')[0]) || key.includes(k.split(' ')[1])) {
+        response = v; break;
+      }
+    }
+    container.innerHTML += `<div class="ai-bubble bot">${response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</div>`;
+    container.scrollTop = container.scrollHeight;
+  }, 800);
+}
+
+document.getElementById('ai-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeAIModal();
+});
+
+// ═══════════════════════════════════════════
+// INIT — check for existing session
+// ═══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const user = localStorage.getItem('user');
+  if (user) {
+    currentUser = JSON.parse(user);
+    redirectAfterLogin(currentUser.role);
+  }
+});
+</script>
+</body>
+</html>
